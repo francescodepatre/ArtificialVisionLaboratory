@@ -1,0 +1,28 @@
+int K = 5; // Esempio: scegli il valore dal grafico
+
+cv::kmeans(samples, K, labels, criteria,
+           10, cv::KMEANS_PP_CENTERS, centers);
+
+cv::Mat segmented(image.size(), CV_8UC3);
+
+for (int y = 0; y < image.rows; ++y) {
+    for (int x = 0; x < image.cols; ++x) {
+
+        int i = y * image.cols + x;
+        int cluster = labels.at<int>(i, 0);
+
+        cv::Vec3b color;
+
+        for (int c = 0; c < 3; ++c) {
+            color[c] = cv::saturate_cast<uchar>(
+                centers.at<float>(cluster, c) * 255.0f
+            );
+        }
+
+        segmented.at<cv::Vec3b>(y, x) = color;
+    }
+}
+
+cv::imshow("Original image", image);
+cv::imshow("Spatial clustering", segmented);
+cv::waitKey(0);
